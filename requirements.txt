@@ -1,0 +1,7 @@
+
+# MIRFIT - Python Dependencies
+# Python version: 3.6.9
+# Target platform: NVIDIA Jetson Nano
+
+opencv-python==4.5.1.48
+mediapipe==0.8.5
