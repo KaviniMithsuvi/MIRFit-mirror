@@ -1,110 +1,120 @@
-
-<h1 align="center">MIRFit Mirror</h1>
-
-<h3 align="center">
-Computer Vision-Based Clothing Size Recommendation System
-</h3>
-
+<h1 align="center">MIRFIT</h1>
+<p align="center"><strong>Mirror-based FIT Recommendation System</strong><br>From live camera frames to personalized T-shirt size recommendations.</p>
 <p align="center">
-  <img src="https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white"/>
-  <img src="https://img.shields.io/badge/OpenCV-5C3EE8?style=for-the-badge&logo=opencv&logoColor=white"/>
-  <img src="https://img.shields.io/badge/MediaPipe-0097A7?style=for-the-badge"/>
-  <img src="https://img.shields.io/badge/Jetson_Nano-76B900?style=for-the-badge&logo=nvidia&logoColor=white"/>
+<img src="https://img.shields.io/badge/Python-3.6.9-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python" />
+<img src="https://img.shields.io/badge/OpenCV-4.5.1-5C3EE8?style=flat-square&logo=opencv&logoColor=white" alt="OpenCV" />
+<img src="https://img.shields.io/badge/MediaPipe-0.8.5-0097A7?style=flat-square" alt="MediaPipe" />
+<img src="https://img.shields.io/badge/NVIDIA-Jetson_Nano-76B900?style=flat-square&logo=nvidia&logoColor=white" alt="Jetson Nano" />
 </p>
+<p align="center"><img src="images/prototype.jpg" width="620" alt="Actual MIRFIT smart mirror prototype with webcam and LED lighting" /></p>
+<p align="center"><em>Physical prototype • CO3302 Computer Engineering Project • 2026</em></p>
 
----
+## Overview
 
-## Project Overview
+MIRFIT is an embedded computer vision prototype that recommends upper-body T-shirt sizes without requiring users to physically try on multiple garments. It captures live video, extracts shoulder landmarks using MediaPipe Pose, validates posture, stabilizes shoulder-width measurements and maps the resulting pixel distance to a size category from XS to XXL.
 
-MIRFit Mirror is a computer vision-based smart mirror system designed to provide real-time upper-body clothing size recommendations.
+The project addresses the repetitive fitting-room process in clothing retail and demonstrates how computer vision can be integrated with a physical smart mirror.
 
-The system utilizes human pose estimation, body landmark detection and shoulder measurement extraction to recommend suitable clothing sizes ranging from XS to XXL.
+## Prototype demonstration
 
-This project combines computer vision, machine learning and embedded computing to provide an intelligent and convenient clothing fitting experience.
+| XS recommendation | M recommendation | L recommendation |
+| :---: | :---: | :---: |
+| <img src="images/demo-xs.jpg" width="260" alt="XS demo" /> | <img src="images/demo-m.jpg" width="260" alt="M demo" /> | <img src="images/demo-l.jpg" width="260" alt="L demo" /> |
+| 194 px | 221 px | Width not confirmed |
 
-## Problem Statement
+These are observed outputs from the final evaluation, not ground-truth accuracy measurements.
 
-Traditional clothing size selection often requires manual body measurements or physically trying on multiple garments.
+## Technical highlights
 
-MIRFit aims to automate this process using computer vision and intelligent size recommendation techniques.
+- Live webcam acquisition, horizontal flipping and RGB conversion using OpenCV.
+- ML-powered human pose estimation using MediaPipe Pose.
+- Left and right shoulder landmark extraction and pixel-distance measurement.
+- Posture validation based on landmark visibility, shoulder alignment and facing direction.
+- Measurement stabilization using a recent-measurement window and consecutive stable checks.
+- Rule-based T-shirt size classification using a fixed-distance size chart.
+- Embedded processing on NVIDIA Jetson Nano and visual feedback on a smart mirror.
 
-## Project Objectives
-
-- Develop a real-time computer vision pipeline.
-- Detect human body landmarks using MediaPipe Pose.
-- Extract shoulder measurements.
-- Implement posture validation and measurement stabilization.
-- Recommend suitable clothing sizes from XS to XXL.
-- Deploy the system on NVIDIA Jetson Nano.
-
-## Key Features
-
-- Real-time webcam processing
-- Human pose estimation
-- Body landmark detection
-- Shoulder measurement extraction
-- Posture validation
-- Measurement stabilization
-- Clothing size classification
-- Smart mirror interface
-
-## System Architecture
+## System architecture
 
 ```mermaid
 flowchart TD
-    A[User] --> B[Camera Input]
-    B --> C[OpenCV Image Processing]
-    C --> D[MediaPipe Pose Estimation]
-    D --> E[Body Landmark Detection]
-    E --> F[Posture Validation]
-    F --> G[Measurement Extraction]
-    G --> H[Measurement Stabilization]
-    H --> I[Clothing Size Classification]
-    I --> J[Smart Mirror Display]
+    A[USB webcam] --> B[OpenCV preprocessing]
+    B --> C[MediaPipe Pose]
+    C --> D[Shoulder landmark extraction]
+    D --> E{Valid posture?}
+    E -- No --> F[Display repositioning guidance]
+    F --> A
+    E -- Yes --> G[Shoulder pixel distance]
+    G --> H{Measurement stable?}
+    H -- No --> A
+    H -- Yes --> I[Rule-based size mapping]
+    I --> J[Smart mirror display]
 ```
 
-## Technology Stack
+The final presentation also illustrates a pixels-to-centimeters calibration stage in the system design. The demonstrated output and size chart use pixel measurements; physical-unit calibration is not verified by the supplied results.
 
-| Technology | Purpose |
+[View original system architecture](images/architecture.jpg) · [View original algorithm diagram](images/algorithm.jpg)
+
+## Size recommendation logic
+
+The final evaluation presentation documents the following fixed-distance pixel thresholds:
+
+| Size | Shoulder-point distance (px) |
+|---|---:|
+| XS | ≤ 195 |
+| S | 200–209 |
+| M | 210–229 |
+| L | 230–249 |
+| XL | 250–259 |
+| XXL | ≥ 260 |
+
+The presented chart leaves 196–199 px unspecified. Actual boundary handling should be verified against the source code. These thresholds are prototype-specific and are not universal garment sizing standards.
+
+## Technology stack
+
+| Software | Role |
 |---|---|
-| Python | Core system development |
-| OpenCV | Image processing and webcam integration |
-| MediaPipe | Human pose estimation and landmark detection |
-| Machine Learning | Clothing size classification |
-| NVIDIA Jetson Nano | Embedded real-time processing |
+| Python 3.6.9 | Core application logic |
+| OpenCV 4.5.1 | Video capture and image preprocessing |
+| MediaPipe 0.8.5 | Pose estimation and landmark extraction |
+| Ubuntu Linux | Jetson operating environment |
 
-## Performance Evaluation
+| Hardware | Role |
+|---|---|
+| NVIDIA Jetson Nano | Embedded processing |
+| USB webcam | Live video input |
+| HDMI monitor | Visual output |
+| Two-way acrylic mirror | Reflective display surface |
+| LED lighting and frame | Prototype illumination and structure |
 
-The system will be evaluated based on:
+## Evaluation and engineering limitations
 
-- Shoulder measurement accuracy
-- Clothing size classification accuracy
-- Real-time processing speed
-- Prediction latency
-- Measurement stability
+The final evaluation demonstrated XS, M and L recommendations on the physical prototype. Quantitative classification accuracy, measurement error, latency and FPS were not reported in the supplied presentation.
 
-Actual performance results will be documented following system testing.
+The current approach depends on a fixed camera-to-user distance and shoulder width as its primary feature. Posture variation, loose clothing, lighting and calibration can affect the measurements. The demonstration photos also show a system over-current warning, so power stability is an area to investigate before further deployment.
 
-## Project Status
+## Future development
 
-**2026 – Present | Under Development**
+- Train and evaluate an ML-based size classifier using a larger labeled dataset.
+- Improve calibration and automatically detect camera-to-user distance.
+- Extend feature extraction to chest, waist and sleeve measurements.
+- Support more clothing categories, full-body sizing and personalized recommendations.
+- Explore retail-store integration.
 
-## Future Improvements
+## Project status and team
 
-- Improve measurement and classification accuracy.
-- Optimize real-time processing performance.
-- Improve system performance under different lighting conditions.
-- Extend support for additional body measurements.
-- Enhance the smart mirror user interface.
+**Academic prototype demonstrated at final evaluation (2026).**
 
-## Academic Information
+CO3302 — Computer Engineering Project, Faculty of Engineering, University of Sri Jayewardenepura.
 
-- **University:** University of Sri Jayewardenepura
-- **Faculty:** Faculty of Engineering
-- **Department:** Computer Engineering
-- **Project Duration:** 2026 – Present
+Developed as a three-member team project:
 
-## Connect With Me
+- Wichramaarachchi S.R.
+- Weerasinghe S.D.B.P.
+- Devinuwara K.M. (Kavini Mithsuvi)
 
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-0077B5?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/kavini-mithsuvi-72b874378)
+<!-- Replace this comment with a verified description of your individual contributions before publishing. -->
 
+[LinkedIn — Kavini Mithsuvi](https://www.linkedin.com/in/kavini-mithsuvi-72b874378)
+
+<!-- Add verified installation and execution instructions when the actual source code is uploaded. -->
