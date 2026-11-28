@@ -1,7 +1,8 @@
-
-# MIRFIT - Python Dependencies
-# Python version: 3.6.9
-# Target platform: NVIDIA Jetson Nano
-
-opencv-python==4.5.1.48
+# Main implementation imports cv2 and mediapipe.
+# Reported evaluation versions: OpenCV 4.5.1, MediaPipe 0.8.5.
+# Python 3.6.9 on Jetson Nano; compatible platform-specific builds required.
+# Install OpenCV using the appropriate Jetson system/build method first.
+# This pin documents the reported MediaPipe version; ARM wheel availability is not verified.
 mediapipe==0.8.5
+# OpenCV is provided externally (cv2); do not overwrite a working Jetson build.
+# nanocamera is only needed for experiments/opencv.py.
